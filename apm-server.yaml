@@ -1,0 +1,27 @@
+apiVersion: apm.k8s.elastic.co/v1
+kind: ApmServer
+metadata:
+  name: quickstart
+  namespace: elastic-system
+spec:
+  version: 8.15.0
+  count: 1
+  elasticsearchRef:
+    name: quickstart
+  kibanaRef:
+    name: quickstart
+  http:
+    tls:
+      selfSignedCertificate:
+        disabled: true   # disables TLS, exposes plain HTTP on port 8200
+  podTemplate:
+    spec:
+      containers:
+        - name: apm-server
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"

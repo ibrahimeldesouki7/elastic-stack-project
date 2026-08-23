@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+  labels:
+    app: node-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: node-app
+          image: itotti10/demo-app:node-apm
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            # Elastic APM configuration
+            - name: ELASTIC_APM_SERVICE_NAME
+              value: "node-app"
+            - name: ELASTIC_APM_SERVER_URL
+              value: "http://quickstart-apm-http.elastic-system.svc:8200"
+            - name: ELASTIC_APM_SECRET_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: quickstart-apm-token
+                  key: secret-token
+            - name: ELASTIC_APM_ENVIRONMENT
+              value: "production"
+      imagePullSecrets:
+        - name: myregistrysecret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app
+  namespace: default
+spec:
+  selector:
+    app: node-app
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP

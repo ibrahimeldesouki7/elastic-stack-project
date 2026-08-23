@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-app
+  namespace: default
+  labels:
+    app: java-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-app
+  template:
+    metadata:
+      labels:
+        app: java-app
+    spec:
+      containers:
+        - name: java-app
+          image: itotti10/demo-app:java-apm
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ELASTIC_APM_SECRET_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: quickstart-apm-token     # secret created by the Elastic Operator
+                  key: secret-token              # key inside the secret
+          # Override the container command to inject the secret token into JVM args
+          command: ["java"]
+          args:
+            - "-javaagent:/usr/app/elastic-apm-agent.jar"
+            - "-Delastic.apm.service_name=java-app"
+            - "-Delastic.apm.server_urls=http://quickstart-apm-http.elastic-system.svc:8200"
+            - "-Delastic.apm.secret_token=$(ELASTIC_APM_SECRET_TOKEN)"   # uses the injected env var
+            - "-Delastic.apm.environment=k8s"
+            - "-Delastic.apm.application_packages=com.example"
+            - "-jar"
+            - "java-app.jar"
+      imagePullSecrets:
+        - name: myregistrysecret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-app
+  namespace: default
+spec:
+  selector:
+    app: java-app
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

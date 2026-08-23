@@ -1,0 +1,33 @@
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: quickstart
+  namespace: elastic-system
+spec:
+  version: 8.15.0
+  count: 1
+  elasticsearchRef:
+    name: quickstart
+  config:
+    xpack.security.encryptionKey: "c1a5a436b9dd4eb7206a70cdaad73892"
+    xpack.encryptedSavedObjects.encryptionKey: "6926397264ce5dacbaa05ff945edd7c0"
+    xpack.reporting.encryptionKey: "7fa2d6752e0da62bd792be1c69c40449"
+  http:
+    service:
+      spec:
+        type: ClusterIP
+  podTemplate:
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: kibana
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
